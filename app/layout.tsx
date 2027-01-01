@@ -4,7 +4,7 @@ import "../styles/globals.css";
 import AppShell from "@components/AppShell";
 import { spaceBoards, tasaOrbiter } from "@font";
 import { GA_TRACKING_ID, gtagInit } from "@lib/gtag";
-import { homeTitle, shareImage, siteDescription, siteName, siteUrl, twitterHandle } from "@lib/seo";
+import { homeTitle, profileUrls, shareImage, siteDescription, siteName, siteUrl, twitterHandle } from "@lib/seo";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
@@ -47,14 +47,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         "@id": `${siteUrl}#person`,
         name: siteName,
         url: siteUrl.toString(),
+        // The portrait on Home, so the profiles' photos can be matched to this one.
+        image: new URL("/images/Suvraneel_DP-1200.webp", siteUrl).toString(),
         jobTitle: "Advanced Application Engineering Senior Analyst",
         worksFor: { "@type": "Organization", name: "Accenture" },
         email: "mailto:bsuvraneel@gmail.com",
-        sameAs: [
-          "https://github.com/Suvraneel",
-          "https://www.linkedin.com/in/suvraneel-bhuin/",
-          "https://twitter.com/SuvraneelB",
-        ],
+        sameAs: profileUrls,
       },
       {
         "@type": "WebSite",
@@ -80,12 +78,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <noscript>
           <style>{`.preloader{display:none}`}</style>
         </noscript>
-      </head>
-      <body>
+        {/* Who the site is by (Person, with its profiles as sameAs) and the site itself,
+            on every page. "<" escaped, as Next's JSON-LD guide advises, so no string
+            in it can ever close the script. */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
         />
+      </head>
+      <body>
         {GA_TRACKING_ID && (
           <>
             <script dangerouslySetInnerHTML={{ __html: gtagInit(GA_TRACKING_ID) }} />

@@ -16,6 +16,6 @@
 - Name: Suvraneel Bhuin
 - Email: bsuvraneel@gmail.com
 - GitHub: https://github.com/Suvraneel
-- LinkedIn: https://www.linkedin.com/in/suvraneel-bhuin/
+- LinkedIn: https://www.linkedin.com/in/suvraneel
 
 The canonical portfolio URL is https://suvraneel.github.io/. The site is also intentionally available on Vercel.

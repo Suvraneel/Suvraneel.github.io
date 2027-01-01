@@ -5,6 +5,22 @@ export const siteName = "Suvraneel Bhuin";
 export const siteTagline = "Software Engineer & Product Builder";
 /** X (Twitter) handle, credited as the site and the author on share cards. */
 export const twitterHandle = "@SuvraneelB";
+
+/**
+ * Suvraneel's profiles elsewhere, as the site itself links them (the Socials
+ * row, and the icons in the Home dashboard's scene, lib/dashboardPoster): the
+ * structured data's `sameAs`, which tells search engines these accounts and
+ * this site are one person. Keep it in step with those links.
+ */
+export const profileUrls = [
+  "https://github.com/Suvraneel",
+  "https://www.linkedin.com/in/suvraneel",
+  "https://x.com/SuvraneelB",
+  "https://discord.com/users/723094669675724801",
+  "https://www.instagram.com/suvraneel",
+  "https://leetcode.com/u/Suvraneel/",
+  "https://suvraneel.bio.link/",
+];
 /** Home's title, and the layout's default for any route without its own. */
 export const homeTitle = `${siteName} | ${siteTagline}`;
 export const siteDescription =
