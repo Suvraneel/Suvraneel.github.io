@@ -15,7 +15,7 @@ import * as gtag from "@lib/gtag";
 import { EASE_FADE, prefersReducedMotion } from "@lib/pageTransition";
 import { AnimatePresence, motion, stagger, useIsPresent, type Variants } from "motion/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@hooks/usePagePath";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import MenuToggle from "./DrawerToggler";
 import Socials from "./Socials";
@@ -203,7 +203,7 @@ function DrawerMusicStop({ reduceMotion }: { reduceMotion: boolean }) {
 
 const Hamburger = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const reduceMotion = useLiveReducedMotion();
   // Closes in the commit that changes the route (a drawer link, browser
   // history), so AnimatePresence plays the exit alongside the page transition.

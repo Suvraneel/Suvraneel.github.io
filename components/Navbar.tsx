@@ -10,7 +10,7 @@ import { TerminalIcon } from "@components/animate-ui/icons/terminal";
 import { VolumeIcon } from "@components/animate-ui/icons/volume";
 import { motion, scrollInfo, useMotionValue, useReducedMotion, type MotionValue } from "motion/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@hooks/usePagePath";
 import { useEffect, useRef, useState, type ElementType } from "react";
 import { toggleMusic, useMusicPlaying } from "@hooks/useMusic";
 import { toggleSfxMuted, useSfx, useSfxMuted } from "@hooks/useSfx";
@@ -55,7 +55,7 @@ const railOffset = (path: string | null) => {
  * indicator sits on it, and its label stays out while the rail is closed.
  */
 function useRailHere() {
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const transition = useTransitionState();
   return isInFlight(transition) && transition.kind === "fade" ? transition.from : pathname;
 }
@@ -87,7 +87,7 @@ const arrivalProgress = (t: PageTransition) => {
  */
 function useRailProgress(reduceMotion: boolean | null) {
   const progress = useMotionValue(1);
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const pathnameRef = useRef(pathname);
 
   useEffect(() => {
@@ -139,7 +139,7 @@ function useRailProgress(reduceMotion: boolean | null) {
 }
 
 export default function Navbar() {
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const reduceMotion = useReducedMotion();
   const isPlaying = useMusicPlaying();
   const progress = useRailProgress(reduceMotion);

@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
 import type { MetadataRoute } from "next";
+import projectsData from "@data/projectsDat";
+import { projectPath } from "@lib/projectLinks";
 import { siteUrl } from "@lib/seo";
 
 // Required for metadata routes under output: "export" (GitHub Pages).
@@ -22,7 +24,12 @@ const routes = [
   { path: "/projects", sources: ["app/projects", "data/projectsDat.ts", "components/ProjectModal.tsx", "components/projectTile.ts"] },
   { path: "/skills", sources: ["app/skills"] },
   { path: "/contact", sources: ["app/contact"] },
-] as const;
+  // Each project's own page (app/projects/[id]): the gallery with its dialog open.
+  ...projectsData.map((project) => ({
+    path: projectPath(project),
+    sources: ["app/projects", "data/projectsDat.ts", "components/ProjectModal.tsx", "lib/projectSchema.ts"],
+  })),
+];
 
 // Date of the last commit touching any of the sources; needs full git history
 // in CI (actions/checkout fetch-depth: 0). Falls back to the build time.

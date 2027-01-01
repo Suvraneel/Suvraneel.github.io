@@ -11,6 +11,8 @@
 // happens before the new entry is adopted here.
 // ---------------------------------------------------------------------------
 
+import { pagePathOf } from "@lib/pageTransition";
+
 export type SavedScroll = { y: number; main: number };
 
 const STATE_KEY = "__pageScrollKey";
@@ -64,10 +66,10 @@ const createKey = () =>
 /**
  * Makes the current history entry the one being viewed, giving it a key on
  * first sight. Call only once the router has written the entry (the URL
- * already shows `pathname`).
+ * already shows `pathname`, or a project's own page on it: see pagePathOf).
  */
 export const adoptHistoryEntry = (pathname: string) => {
-  if (typeof window === "undefined" || window.location.pathname !== pathname) return;
+  if (typeof window === "undefined" || pagePathOf(window.location.pathname) !== pathname) return;
   const state: unknown = window.history.state;
   let key = keyOf(state);
   if (!key) {

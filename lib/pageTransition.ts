@@ -9,6 +9,15 @@ export const isPagePath = (path: string | null | undefined): path is PagePath =>
   typeof path === "string" && (pageOrder as readonly string[]).includes(path);
 
 /**
+ * The page a route belongs to. A project's own page (/projects/sheetah, the
+ * gallery with that project's dialog open) is Projects: the sequence, the
+ * transitions, the rail and the page layers all see /projects, so opening or
+ * closing a project, which moves the address between the two, is never a page
+ * change.
+ */
+export const pagePathOf = (pathname: string) => (pathname.startsWith("/projects/") ? "/projects" : pathname);
+
+/**
  * Phones (up to DashboardScene's SPLINE_MIN_WIDTH, where Home is the portrait hero, not the 3D
  * dashboard) step past About: what makes it a page of its own is desktop's (the dashboard's flip,
  * the portrait in relief), its copy is on Work and Skills, and its resume is on Home and in the

@@ -11,6 +11,15 @@
 - [Skills](https://suvraneel.github.io/skills): Technical skills, tools, and interests.
 - [Contact](https://suvraneel.github.io/contact): Contact details.
 
+## Flagship projects
+
+Each project also has its own page at https://suvraneel.github.io/projects/<name>.
+
+- [Monoma](https://suvraneel.github.io/projects/monoma): Multi-tenant agentic AI platform that turns Jira, Confluence, GitHub and Slack activity into a shared organisational graph, with permission-aware MCP tools. Live: https://usemonoma.com
+- [SettleX](https://suvraneel.github.io/projects/settlex): Chain-agnostic cross-chain settlement protocol that settles net deltas instead of bridging each transfer. Live: https://settlex.fi
+- [Sheetah](https://suvraneel.github.io/projects/sheetah): Browser spreadsheet that opens CSV, Excel, JSON and Parquet files and queries them with SQL through DuckDB-WASM, with no backend. Live: https://sheetah.vercel.app
+- [Radlet](https://suvraneel.github.io/projects/radlet): Free macOS menu-bar app with a wheel of file conversions and tools, built on a Rust engine that is also a CLI and an MCP server. Live: https://radlet.vercel.app
+
 ## Identity and contact
 
 - Name: Suvraneel Bhuin

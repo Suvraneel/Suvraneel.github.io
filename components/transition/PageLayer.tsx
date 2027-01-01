@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, usePresence } from "motion/react";
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@hooks/usePagePath";
 import {
   Component,
   useLayoutEffect,
@@ -173,7 +173,7 @@ function PageLayer({ path, children }: { path: string; children: ReactNode }) {
  * mounted (frozen on its own segment) while the lift plays.
  */
 export default function PageStage({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const transition = useTransitionState();
   const { settle } = usePageTransition();
 

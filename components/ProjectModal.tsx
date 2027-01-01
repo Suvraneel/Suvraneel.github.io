@@ -22,6 +22,7 @@ import {
 } from "@lib/modalMotion";
 import { useSfx } from "@hooks/useSfx";
 import { cssEase, holdRootOverflow } from "@lib/pageTransition";
+import { projectNotes } from "@lib/projectLinks";
 import {
   dimmedBy,
   isOnScreen,
@@ -713,7 +714,7 @@ export default function ProjectModal({
   const titleFit = project.titleLines
     ? (Math.max(...project.titleLines.map((line) => line.length)) * 0.86 + (project.logo ? 1.12 : 0)).toFixed(2)
     : null;
-  const notes = project.details.split("|").map((detail) => detail.trim());
+  const notes = projectNotes(project);
   // A narrated walkthrough on YouTube behind a teaser: offered among the actions, out of the running teaser's way.
   const offersWalkthrough = Boolean(project.teaser) && hasProjectDemo && !walkthrough;
   const hasActions = project.url !== "#" || project.github !== "#" || offersWalkthrough;
