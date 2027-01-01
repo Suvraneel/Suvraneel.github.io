@@ -14,7 +14,7 @@ export const twitterHandle = "@SuvraneelB";
  */
 export const profileUrls = [
   "https://github.com/Suvraneel",
-  "https://www.linkedin.com/in/suvraneel-bhuin/",
+  "https://www.linkedin.com/in/suvraneel",
   "https://x.com/SuvraneelB",
   "https://discord.com/users/723094669675724801",
   "https://www.instagram.com/suvraneel",

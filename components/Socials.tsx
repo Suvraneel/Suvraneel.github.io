@@ -68,7 +68,7 @@ const Socials = ({ children }: { children?: ReactNode }) => {
       />
       <AnimatedSocialLink
         name="LinkedIn"
-        href="https://www.linkedin.com/in/suvraneel-bhuin/"
+        href="https://www.linkedin.com/in/suvraneel"
         brandColor="#0062ff"
         icon={LinkedinIcon}
       />
