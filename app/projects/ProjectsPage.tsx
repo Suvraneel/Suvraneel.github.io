@@ -50,7 +50,8 @@ import { hasFastWebGL2 } from "@lib/gpu";
 import { intrinsicSize } from "@lib/imageSize";
 import { subscribeDeviceTilt } from "@lib/tilt";
 import { useSfx } from "@hooks/useSfx";
-import { dismissModalDialogs, isDrawerOpen, prefersReducedMotion } from "@lib/pageTransition";
+import { dismissModalDialogs, isDrawerOpen, pagePathOf, prefersReducedMotion } from "@lib/pageTransition";
+import { projectNotes, projectPath, projectSlug } from "@lib/projectLinks";
 import { siteName } from "@lib/seo";
 
 type Project = (typeof projectsData)[number];
@@ -62,13 +63,16 @@ type TileOpening = { time: number; source: ModalSource };
 // An open project is a page of its own as far as history goes. On a phone the
 // dialog fills the screen and reads as one, so Back (an iPhone's edge swipe)
 // is how people try to leave it: opening it pushes a history entry over
-// /projects, carrying the project's id in its state and as its #id, and Back
-// off that entry closes the dialog and leaves the visitor on the gallery,
-// where they were. The #id is also the project's link: /projects#settlex
-// opens SettleX. The pushed state spreads the entry it covers, so it keeps
-// that entry's scroll key (historyScroll) and Next's own state: Next then
-// treats the push as one of its own and leaves the route alone, and the page
-// transitions see the same path and start nothing.
+// /projects, carrying the project's id in its state and its own address
+// (/projects/settlex, see projectPath), and Back off that entry closes the
+// dialog and leaves the visitor on the gallery, where they were. That address
+// is also a page of the static export (app/projects/[id]): followed from
+// anywhere, it opens the gallery with SettleX's dialog, and an older
+// /projects#settlex link still opens it too, moving to the new address. The
+// pushed state spreads the entry it covers, so it keeps that entry's scroll
+// key (historyScroll) and Next's own state: Next then treats the push as one
+// of its own and leaves the route alone, and the page transitions, which read
+// a project's address as /projects (pagePathOf), start nothing.
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
@@ -125,16 +129,27 @@ const projectIdOf = (state: unknown) => {
 
 const projectById = (id: string | null) => (id ? (projectsData.find((project) => project.id === id) ?? null) : null);
 
-/** The project a link's #id names; any case, so #crews finds CrewS. */
-const projectNamed = (hash: string) => {
-  let id: string;
+/** The address is Projects: the gallery, or a project's own page over it. */
+const onProjectsPage = () => pagePathOf(window.location.pathname) === PROJECTS_PATH;
+
+/**
+ * The project the address names: its own page (/projects/settlex), or an
+ * older #id link (/projects#settlex). Any case, so /projects/CrewS finds CrewS.
+ */
+const linkedProject = () => {
+  const { pathname, hash } = window.location;
+  const named = pathname.startsWith(`${PROJECTS_PATH}/`) ? pathname.slice(PROJECTS_PATH.length + 1).replace(/\/$/, "") : hash.replace(/^#/, "");
+  let slug: string;
   try {
-    id = decodeURIComponent(hash.replace(/^#/, "")).toLowerCase();
+    slug = decodeURIComponent(named).toLowerCase();
   } catch {
     return null;
   }
-  return id ? (projectsData.find((project) => project.id.toLowerCase() === id) ?? null) : null;
+  return slug ? (projectsData.find((project) => projectSlug(project) === slug) ?? null) : null;
 };
+
+/** The gallery's own address, with whatever query the current one carries. */
+const galleryAddress = () => PROJECTS_PATH + window.location.search;
 
 /** A history state with the project's id taken out, everything else (Next's state, the scroll key) kept. */
 const withoutProject = (state: unknown) => {
@@ -143,9 +158,12 @@ const withoutProject = (state: unknown) => {
   return rest;
 };
 
-/** Gives an open project its history entry and #id link. */
+/** A project's own address, with whatever query the current one carries. */
+const projectAddress = (project: Project) => projectPath(project) + window.location.search;
+
+/** Gives an open project its history entry and its own address. */
 const pushProjectEntry = (project: Project) => {
-  window.history.pushState({ ...window.history.state, [PROJECT_STATE_KEY]: project.id }, "", `#${project.id}`);
+  window.history.pushState({ ...window.history.state, [PROJECT_STATE_KEY]: project.id }, "", projectAddress(project));
 };
 
 /**
@@ -218,8 +236,41 @@ const cardLayout = [
   SMALL,
 ];
 
-export default function ProjectsPage() {
+/**
+ * A project's notes, stack and links as plain text, for a project's own page
+ * (see ProjectBrief): what its dialog shows, in the page's HTML from the start,
+ * where search engines and a visit without JavaScript find it.
+ */
+function ProjectBrief({ project }: { project: Project }) {
+  return (
+    <article className="project-brief" aria-labelledby="project-brief-title">
+      <h2 id="project-brief-title">{project.name}</h2>
+      <ul>
+        {projectNotes(project).map((note) => (
+          <li key={note}>{note}</li>
+        ))}
+      </ul>
+      {project.tech_stk.length > 0 && <p>Stack: {project.tech_stk.join(", ")}</p>}
+      {(project.url !== "#" || project.github !== "#") && (
+        <p>
+          {project.url !== "#" && <a href={project.url}>Visit {project.name}</a>}
+          {project.url !== "#" && project.github !== "#" && " · "}
+          {project.github !== "#" && <a href={project.github}>Source on GitHub</a>}
+        </p>
+      )}
+    </article>
+  );
+}
+
+export default function ProjectsPage({ linkedId = null }: Readonly<{ linkedId?: string | null }>) {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  // A project's own page (/projects/sheetah, app/projects/[id]) carries the
+  // project's brief in its HTML until the page opens a dialog (see
+  // ProjectBrief); only while the address still names that project: a Back
+  // onto the gallery can bring this page back under /projects.
+  const [briefShown, setBriefShown] = useState(linkedId !== null);
+  const addressNamesLinked = useSyncExternalStore(subscribeNever, () => linkedProject()?.id === linkedId, () => true);
+  const brief = briefShown && addressNamesLinked ? projectById(linkedId) : null;
   const [previewTime, setPreviewTime] = useState(0);
   const [openedFrom, setOpenedFrom] = useState<ModalSource | null>(null);
   // Where the dialog hands focus back on close, for a dialog the page opened itself (see showProject).
@@ -353,6 +404,7 @@ export default function ProjectsPage() {
   // transition focuses, or wherever an earlier close left it. A tile's own
   // press names none: the dialog goes back to what had focus (the tile).
   const showProject = (project: Project, time: number, source: ModalSource | null, returnTo: HTMLElement | null = null) => {
+    setBriefShown(false);
     selected.current = project;
     present.current = true;
     setSelectedProject(project);
@@ -405,7 +457,7 @@ export default function ProjectsPage() {
       queuedOpen.current = project;
       const top = projectIdOf(window.history.state);
       if (backPending.current || top === project.id) return;
-      if (queued && top === queued.id) window.history.replaceState({ ...window.history.state, [PROJECT_STATE_KEY]: project.id }, "", `#${project.id}`);
+      if (queued && top === queued.id) window.history.replaceState({ ...window.history.state, [PROJECT_STATE_KEY]: project.id }, "", projectAddress(project));
       else pushProjectEntry(project);
       return;
     }
@@ -426,7 +478,7 @@ export default function ProjectsPage() {
       landingPress.current = whenModalLoaded(() => {
         landingPress.current = null;
         const t = getTransition();
-        if (present.current || isDrawerOpen() || window.location.pathname !== PROJECTS_PATH || (isInFlight(t) && t.from === PROJECTS_PATH)) return;
+        if (present.current || isDrawerOpen() || !onProjectsPage() || (isInFlight(t) && t.from === PROJECTS_PATH)) return;
         const opening = tiles.current.get(project.id)?.();
         openAtOnce(() => openProject(project, opening?.time ?? time, opening?.source ?? source, returnTo));
       });
@@ -451,7 +503,7 @@ export default function ProjectsPage() {
     const closing = selected.current;
     selected.current = null;
     setSelectedProject(null);
-    if (backPending.current || window.location.pathname !== PROJECTS_PATH || !closing || projectIdOf(window.history.state) !== closing.id) return;
+    if (backPending.current || !onProjectsPage() || !closing || projectIdOf(window.history.state) !== closing.id) return;
     backPending.current = true;
     window.history.back();
   };
@@ -468,7 +520,7 @@ export default function ProjectsPage() {
     else closeProject();
   };
 
-  // A step onto a project's entry (or a #id followed in) while a dialog is
+  // A step onto a project's entry (or an older #id followed in) while a dialog is
   // up: the project opens once that dialog has gone (onDialogGone), so two
   // never overlap. One still open is another project's, on an entry history
   // has just left: it closes now, so the dialog on screen is always the one
@@ -486,7 +538,7 @@ export default function ProjectsPage() {
     // asked for meanwhile.
     if (!ProjectModal) {
       whenModalLoaded(() => {
-        const stillNamed = window.location.pathname === PROJECTS_PATH && projectIdOf(window.history.state) === project.id;
+        const stillNamed = onProjectsPage() && projectIdOf(window.history.state) === project.id;
         if (stillNamed && !present.current && !isDrawerOpen() && !isInFlight(getTransition())) openAtOnce(() => reopenProject(project));
       });
       return;
@@ -496,7 +548,7 @@ export default function ProjectsPage() {
     playOpen();
   };
 
-  // A link to a project (/projects#settlex), a reload of one, or a history
+  // A link to a project (/projects/settlex, or an older /projects#settlex), a reload of one, or a history
   // step back onto one from another page (a page still leaving that is
   // brought back included): it opens once the page has landed. A tile
   // off-screen is brought to the middle of the view first, so the dialog
@@ -525,7 +577,7 @@ export default function ProjectsPage() {
     if (isInFlight(t) && t.from === PROJECTS_PATH) return;
     const ownEntry = projectIdOf(window.history.state) === project.id;
     if (isDrawerOpen()) {
-      if (!ownEntry) window.history.replaceState(withoutProject(window.history.state), "", window.location.pathname + window.location.search);
+      if (!ownEntry) window.history.replaceState(withoutProject(window.history.state), "", galleryAddress());
       else if (!backPending.current) {
         backPending.current = true;
         window.history.back();
@@ -533,7 +585,7 @@ export default function ProjectsPage() {
       return;
     }
     if (!ownEntry) {
-      window.history.replaceState(withoutProject(window.history.state), "", window.location.pathname + window.location.search);
+      window.history.replaceState(withoutProject(window.history.state), "", galleryAddress());
       pushProjectEntry(project);
     }
     openAtOnce(() => showProject(project, opening.time, opening.source, opening.source.tile));
@@ -546,7 +598,7 @@ export default function ProjectsPage() {
   const onHistoryStep = useEffectEvent((event: PopStateEvent) => {
     const ownStep = backPending.current;
     backPending.current = false;
-    if (!isPresent || window.location.pathname !== PROJECTS_PATH) return;
+    if (!isPresent || !onProjectsPage()) return;
     const open = selected.current;
     const project = projectById(projectIdOf(window.history.state));
     if (ownStep) {
@@ -564,13 +616,13 @@ export default function ProjectsPage() {
       return;
     }
     if (window.history.state !== null) lastState.current = window.history.state;
-    // A #id followed within the page (an edited address, an in-page link):
-    // the browser has added an entry with no state at all, so it is made the
-    // project's own entry here, with the state of the entry it was followed
-    // from, and opens as a link does.
-    const followed = window.history.state === null ? projectNamed(window.location.hash) : null;
+    // An older #id link followed within the page (an edited address, an
+    // in-page link): the browser has added an entry with no state at all, so
+    // it is made the project's own entry here, at the project's own address,
+    // with the state of the entry it was followed from, and opens as a link does.
+    const followed = window.history.state === null ? linkedProject() : null;
     if (followed && lastState.current !== null) {
-      window.history.replaceState({ ...withoutProject(lastState.current), [PROJECT_STATE_KEY]: followed.id }, "", `#${followed.id}`);
+      window.history.replaceState({ ...withoutProject(lastState.current), [PROJECT_STATE_KEY]: followed.id }, "", projectAddress(followed));
       if (open?.id === followed.id) return;
       if (present.current) showWhenGone(followed, event);
       else void openLinkedProject(followed, () => projectIdOf(window.history.state) !== followed.id);
@@ -597,7 +649,7 @@ export default function ProjectsPage() {
 
   useEffect(() => {
     if (isPresent && window.history.state !== null) lastState.current = window.history.state;
-    const project = isPresent ? projectNamed(window.location.hash) : null;
+    const project = isPresent ? linkedProject() : null;
     const container = gallery.current;
     if (!project || !container) return;
     let cancelled = false;
@@ -605,7 +657,7 @@ export default function ProjectsPage() {
     // pressed while a lift is still bringing the page in lands on the bare
     // /projects before this runs, and opening then would put the entry back
     // and undo that Back.
-    const stop = whenSettled(container, () => void openLinkedProject(project, () => cancelled || projectNamed(window.location.hash)?.id !== project.id));
+    const stop = whenSettled(container, () => void openLinkedProject(project, () => cancelled || linkedProject()?.id !== project.id));
     return () => {
       cancelled = true;
       stop();
@@ -678,6 +730,7 @@ export default function ProjectsPage() {
             A selection of web products, open-source tools, and experiments across engineering, community, and Web3.
           </p>
         </header>
+        {brief && <ProjectBrief project={brief} />}
 
         <section className="mt-10 sm:mt-14" aria-label="Project gallery">
           <div ref={gallery} className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-12 md:grid-rows-[256px_320px_repeat(6,208px)] lg:grid-rows-[448px_480px_400px_repeat(4,192px)]">

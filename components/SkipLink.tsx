@@ -1,5 +1,7 @@
 "use client";
 
+import { pagePathOf } from "@lib/pageTransition";
+
 /**
  * The first Tab stop: jumps past the rail (and Home's dashboard links) to the
  * page on screen. Pages share the stage during a lift, so it finds the settled
@@ -12,7 +14,7 @@ export default function SkipLink({ inert }: { inert?: boolean }) {
       href="#content"
       inert={inert || undefined}
       onClick={(event) => {
-        const path = window.location.pathname.replace(/\/$/, "") || "/";
+        const path = pagePathOf(window.location.pathname.replace(/\/$/, "") || "/");
         const main =
           document.querySelector<HTMLElement>(`[data-page="${path}"] main`) ?? document.querySelector<HTMLElement>("main");
         if (!main) return;

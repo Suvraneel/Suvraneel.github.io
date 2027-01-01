@@ -26,6 +26,11 @@ type Rect = [number, number, number, number];
  *
  * `posterText` is what a designed thumbnail (thumbs/) says in its pixels: the tile
  * also carries it as text, for screen readers, search and find-in-page.
+ *
+ * `app` marks the flagship products, which their own pages (app/projects/[id])
+ * describe to search engines as a SoftwareApplication: its schema.org
+ * applicationCategory, the platform it runs on, and `free` where the notes say
+ * it costs nothing.
  */
 
 export type ThumbLoop = {
@@ -70,6 +75,7 @@ const projectsData = [
     gif: "video-to-be-added.webm",
     teaser: "monoma",
     video: "https://www.youtube.com/embed/1yD7N6u9MG8",
+    app: { category: "BusinessApplication", os: "Web" },
     tech_stk: ["FastAPI", "Celery", "PostgreSQL", "pgvector", "Redis", "MCP"],
   },
   {
@@ -86,6 +92,7 @@ const projectsData = [
     gif: "video-to-be-added.webm",
     teaser: "settlex",
     video: "https://www.youtube.com/embed/2CyxdCe9RD8",
+    app: { category: "FinanceApplication", os: "Web" },
     tech_stk: ["Bun", "Elysia", "AWS", "PostgreSQL", "WebSockets", "Next.js"],
   },
   {
@@ -102,6 +109,7 @@ const projectsData = [
     gif: "sheetah.webm",
     teaser: "sheetah",
     video: "https://www.youtube.com/embed/EKGJ-pzSEns",
+    app: { category: "BusinessApplication", os: "Web browser" },
     tech_stk: ["DuckDB-WASM", "TypeScript", "React", "Canvas API", "Web Workers", "Apache Arrow", "CodeMirror", "Playwright"],
   },
   {
@@ -121,6 +129,7 @@ const projectsData = [
     gif: "radlet.webm",
     teaser: "radlet",
     video: "https://www.youtube.com/embed/EKGJ-pzSEns",
+    app: { category: "UtilitiesApplication", os: "macOS", free: true },
     tech_stk: ["Rust", "Swift", "SwiftUI", "AppKit", "MCP", "Vision framework", "PDFium", "FFmpeg"],
   },
   {

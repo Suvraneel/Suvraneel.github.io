@@ -39,6 +39,7 @@ import {
   isDialogOpen,
   isDrawerOpen,
   isPagePath,
+  pagePathOf,
   prefersPlainLift,
   prefersReducedMotion,
   timeScale,
@@ -49,7 +50,8 @@ import {
 } from "@lib/pageTransition";
 import { PORTRAIT_COLUMN_MEDIA } from "@lib/portrait";
 import { cubicBezier } from "motion/react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { usePagePath } from "@hooks/usePagePath";
 import {
   createContext,
   useCallback,
@@ -197,7 +199,7 @@ type DevWindow = Window & {
 
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const scene = useDashboardScene();
   const transitionState = useTransitionState();
   const sceneRef = useRef(scene);
@@ -962,10 +964,10 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   // This child effect registers before AppRouter's own popstate listener.
   useEffect(() => {
     window.history.scrollRestoration = "manual";
-    adoptHistoryEntry(window.location.pathname);
+    adoptHistoryEntry(pagePathOf(window.location.pathname));
 
     const pageMain = () =>
-      document.querySelector<HTMLElement>(`[data-page="${window.location.pathname}"] main`);
+      document.querySelector<HTMLElement>(`[data-page="${pagePathOf(window.location.pathname)}"] main`);
 
     // Manual restoration also turns off the browser's own restore on reload and
     // cross-document Back/Forward, so this document's offset is saved on the
@@ -995,7 +997,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     };
 
     const onPopState = (event: PopStateEvent) => {
-      navigate(window.location.pathname, {
+      navigate(pagePathOf(window.location.pathname), {
         source: "pop",
         uaTransition: Boolean((event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition),
       });

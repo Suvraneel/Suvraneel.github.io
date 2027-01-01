@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@hooks/usePagePath";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getTransition, isInFlight } from "@components/transition/transitionStore";
 
@@ -22,7 +22,7 @@ const SHOW_AFTER_PX = 12;
  * the keyboard always reaches it.
  */
 export function useScrollAway(paused: boolean) {
-  const pathname = usePathname();
+  const pathname = usePagePath();
   // The page it was moved away on: another page (a navigation) shows it again.
   const [awayOn, setAwayOn] = useState<string | null>(null);
   const awayRef = useRef<string | null>(null);

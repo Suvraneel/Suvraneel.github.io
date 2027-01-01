@@ -1,5 +1,6 @@
 import { spaceBoards, tasaOrbiter } from "@font";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { usePagePath } from "@hooks/usePagePath";
 import { useEffect, useRef } from "react";
 import { usePageTransition } from "@components/transition/PageTransitionProvider";
 import {
@@ -176,7 +177,7 @@ const cooldownUntil = () => {
 
 const PageSequenceScroll = () => {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const { navigate } = usePageTransition();
   const scrollIntent = useRef(0);
   const scrollIntentEvents = useRef(0);

@@ -12,7 +12,7 @@ import { renderOnDemand, requestSceneFrame } from "@lib/splineScroll";
 // WAAPI only: no motion value is left behind to write the transform back after it is cleared.
 import { animate } from "motion/mini";
 import { AnimatePresence, motion, useReducedMotion, useSpring } from "motion/react";
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@hooks/usePagePath";
 import {
   createContext,
   ReactNode,
@@ -111,7 +111,7 @@ const DashboardSceneContext = createContext<DashboardSceneContextValue>({
 export const useDashboardScene = () => useContext(DashboardSceneContext);
 
 export const DashboardSceneProvider = ({ children }: { children: ReactNode }) => {
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const transition = useTransitionState();
   const inFlight = isInFlight(transition);
   const [app, setApp] = useState<any>(null);
